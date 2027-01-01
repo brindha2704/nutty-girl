@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nutty Girl — Store Administration</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin.css?v=8.3">
+</head>
+<body class="admin-body">
+  <!-- Toast Notification Container -->
+  <div id="adminToastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Admin Application Layout -->
+  <div id="adminApp" class="admin-layout">
+    <!-- Top Navigation Bar -->
+    <header class="admin-navbar">
+      <div class="admin-navbar-inner">
+        <!-- Brand -->
+        <a href="/admin" class="nav-brand">
+          <img src="/assets/favicon.svg" alt="Nutty Girl" class="nav-brand-icon" width="32" height="32">
+          <span class="nav-brand-title">NUTTY GIRL</span>
+          <span class="nav-brand-badge">ADMIN</span>
+        </a>
+
+        <!-- Main Navigation Tabs -->
+        <nav class="nav-tabs" role="tablist">
+          <button type="button" class="nav-tab-btn active" data-tab="products" id="tabBtnProducts" role="tab" aria-selected="true">
+            <svg class="tab-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            <span>Products &amp; Stock</span>
+          </button>
+          <button type="button" class="nav-tab-btn" data-tab="orders" id="tabBtnOrders" role="tab" aria-selected="false">
+            <svg class="tab-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <span>Orders &amp; Payments</span>
+            <span class="tab-counter" id="navOrdersCount" style="display: none;">0</span>
+          </button>
+          <button type="button" class="nav-tab-btn" data-tab="shipments" id="tabBtnShipments" role="tab" aria-selected="false">
+            <svg class="tab-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="3" width="15" height="13"></rect>
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+              <circle cx="5.5" cy="18.5" r="2.5"></circle>
+              <circle cx="18.5" cy="18.5" r="2.5"></circle>
+            </svg>
+            <span>Shipments &amp; Delivery</span>
+            <span class="tab-counter" id="navShipmentsCount" style="display: none;">0</span>
+          </button>
+        </nav>
+
+        <!-- Right Action Buttons -->
+        <div class="nav-actions">
+          <button type="button" class="btn btn--primary" onclick="openAddProductModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Product</span>
+          </button>
+          <a href="/" class="btn btn--secondary" target="_blank" title="Open live storefront in new tab">
+            <span>Storefront</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content">
+      <!-- ============================================================ -->
+      <!-- SECTION 1: PRODUCTS & STOCK                                   -->
+      <!-- ============================================================ -->
+      <section id="tab-products" class="tab-pane active" role="tabpanel">
+        <!-- Section Header -->
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Products &amp; Stock</h1>
+            <p class="section-subtitle">Manage store catalog, update selling prices in Indian Rupees (₹), and track live warehouse inventory.</p>
+          </div>
+          <div class="section-header-actions">
+            <span class="catalog-count-pill" id="catalogCountPill">Loading catalog...</span>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <!-- Filter & Search Toolbar -->
+          <div class="toolbar">
+            <div class="toolbar-search">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="productSearchInput" class="form-input form-input--search" placeholder="Search by product name, category, or SKU...">
+            </div>
+            <div class="toolbar-filters">
+              <select id="categoryFilterSelect" class="form-select">
+                <option value="">All Categories</option>
+                <option value="nuts">Whole Nuts</option>
+                <option value="seeds">Seeds &amp; Mixes</option>
+                <option value="dryfruits">Dried Fruits</option>
+              </select>
+              <select id="stockFilterSelect" class="form-select">
+                <option value="">All Stock Levels</option>
+                <option value="in-stock">In Stock (&gt; 0)</option>
+                <option value="low-stock">Low Stock (&lt; 15)</option>
+                <option value="out-of-stock">Out of Stock (0)</option>
+              </select>
+              <button type="button" id="refreshProductsBtn" class="btn btn--secondary" title="Refresh products catalog">
+                <svg class="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Products Table -->
+          <div class="table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width: 64px;">Photo</th>
+                  <th style="min-width: 240px;">Product Name &amp; SKU</th>
+                  <th style="width: 140px;">Category</th>
+                  <th style="width: 120px;">Pack Size</th>
+                  <th style="width: 150px;">Price (₹)</th>
+                  <th style="width: 150px;">Stock (Units)</th>
+                  <th style="width: 160px; text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTbody">
+                <tr>
+                  <td colspan="7" class="table-loading">Loading products catalog from database...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 2: ORDERS & PAYMENTS                                 -->
+      <!-- ============================================================ -->
+      <section id="tab-orders" class="tab-pane" role="tabpanel">
+        <!-- Section Header -->
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Orders &amp; Payments</h1>
+            <p class="section-subtitle">Real-time customer purchases, verified payment transactions, and fulfillment dispatch.</p>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" id="refreshOrdersBtn" class="btn btn--secondary" title="Refresh orders list">
+              <svg class="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Refresh Orders</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Orders KPI Summary Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Revenue</div>
+            <div class="kpi-value" id="kpiTotalRevenue">₹0</div>
+            <div class="kpi-sub">Verified payments</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Orders</div>
+            <div class="kpi-value" id="kpiTotalOrders">0</div>
+            <div class="kpi-sub">Lifetime customer orders</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Processing / Confirmed</div>
+            <div class="kpi-value" id="kpiActiveOrders">0</div>
+            <div class="kpi-sub">Requires dispatch</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Delivered</div>
+            <div class="kpi-value" id="kpiDeliveredOrders">0</div>
+            <div class="kpi-sub">Fulfilled successfully</div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <!-- Filter & Search Toolbar -->
+          <div class="toolbar">
+            <div class="toolbar-search">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="orderSearchInput" class="form-input form-input--search" placeholder="Search by order #, customer name, email, or phone...">
+            </div>
+            <div class="toolbar-filters">
+              <select id="orderStatusFilter" class="form-select">
+                <option value="">All Fulfillment Statuses</option>
+                <option value="CONFIRMED">CONFIRMED</option>
+                <option value="PROCESSING">PROCESSING</option>
+                <option value="SHIPPED">SHIPPED</option>
+                <option value="DELIVERED">DELIVERED</option>
+                <option value="CANCELLED">CANCELLED</option>
+              </select>
+              <select id="orderPaymentFilter" class="form-select">
+                <option value="">All Payments</option>
+                <option value="PAID">Paid Only</option>
+                <option value="PENDING">Pending Only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Orders Table -->
+          <div class="table-container">
+            <table class="admin-table admin-table--orders">
+              <thead>
+                <tr>
+                  <th style="width: 120px;">Order #</th>
+                  <th style="width: 130px;">Date &amp; Time</th>
+                  <th style="min-width: 170px;">Customer</th>
+                  <th style="min-width: 170px;">Items Purchased</th>
+                  <th style="width: 100px;">Total (₹)</th>
+                  <th style="width: 130px;">Payment</th>
+                  <th style="width: 140px;">Fulfillment</th>
+                  <th style="width: 80px; text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTbody">
+                <tr>
+                  <td colspan="8" class="table-loading">Loading orders from database...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 3: SHIPMENTS & DELIVERY                              -->
+      <!-- ============================================================ -->
+      <section id="tab-shipments" class="tab-pane" role="tabpanel">
+        <!-- Section Header -->
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Shipments &amp; Delivery</h1>
+            <p class="section-subtitle">Real-time courier tracking (Delhivery, Blue Dart, DTDC), dispatch management, and shipping labels.</p>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" class="btn btn--primary" onclick="openDispatchModal()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+              <span>+ Dispatch Shipment</span>
+            </button>
+            <button type="button" id="refreshShipmentsBtn" class="btn btn--secondary" title="Refresh shipments">
+              <svg class="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Shipments KPI Summary Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Ready to Dispatch</div>
+            <div class="kpi-value" id="kpiReadyShipments">0</div>
+            <div class="kpi-sub">Packed &amp; awaiting pickup</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">In Transit</div>
+            <div class="kpi-value" id="kpiTransitShipments">0</div>
+            <div class="kpi-sub">With courier partners</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Out for Delivery</div>
+            <div class="kpi-value" id="kpiOutForDelivery">0</div>
+            <div class="kpi-sub">Arriving at customer today</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Delivered</div>
+            <div class="kpi-value" id="kpiDeliveredShipments">0</div>
+            <div class="kpi-sub">Successfully handed over</div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <!-- Filter & Search Toolbar -->
+          <div class="toolbar">
+            <div class="toolbar-search">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="shipmentSearchInput" class="form-input form-input--search" placeholder="Search by tracking #, order #, customer, or destination...">
+            </div>
+            <div class="toolbar-filters">
+              <select id="carrierFilterSelect" class="form-select">
+                <option value="">All Carriers</option>
+                <option value="delhivery">Delhivery</option>
+                <option value="bluedart">Blue Dart</option>
+                <option value="dtdc">DTDC</option>
+              </select>
+              <select id="shipmentStatusFilter" class="form-select">
+                <option value="">All Tracking Statuses</option>
+                <option value="MANIFESTED">MANIFESTED</option>
+                <option value="IN_TRANSIT">IN TRANSIT</option>
+                <option value="OUT_FOR_DELIVERY">OUT FOR DELIVERY</option>
+                <option value="DELIVERED">DELIVERED</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Shipments Table -->
+          <div class="table-container">
+            <table class="admin-table admin-table--shipments">
+              <thead>
+                <tr>
+                  <th style="width: 155px;">Tracking # &amp; Courier</th>
+                  <th style="width: 115px;">Order #</th>
+                  <th style="min-width: 145px;">Customer &amp; Destination</th>
+                  <th style="width: 115px;">Dispatched</th>
+                  <th style="width: 125px;">Tracking Status</th>
+                  <th style="width: 140px;">Update Status</th>
+                  <th style="width: 110px; text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="shipmentsTbody">
+                <tr>
+                  <td colspan="7" class="table-loading">Loading live shipments from courier database...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: ADD PRODUCT                                           -->
+  <!-- ============================================================ -->
+  <div id="addProductModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Add New Product</h2>
+          <p class="modal-subtitle">Add a premium pantry item with pack sizes, selling price in ₹, and initial warehouse stock.</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeAddProductModal()" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="addProductForm" class="modal-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group form-group--full">
+              <label for="newProdTitle">Product Name *</label>
+              <input type="text" id="newProdTitle" class="form-input" placeholder="e.g. Premium California Almonds" required>
+            </div>
+
+            <div class="form-group">
+              <label for="newProdCategory">Category *</label>
+              <select id="newProdCategory" class="form-select" required>
+                <option value="nuts">Whole Nuts</option>
+                <option value="seeds">Seeds &amp; Mixes</option>
+                <option value="dryfruits">Dried Fruits</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="newProdPackSize">Pack Size *</label>
+              <input type="text" id="newProdPackSize" class="form-input" placeholder="e.g. 500g (or 250g, 1kg)" value="500g" required>
+            </div>
+
+            <div class="form-group">
+              <label for="newProdPrice">Selling Price (₹ INR) *</label>
+              <div class="input-with-prefix">
+                <span class="input-prefix">₹</span>
+                <input type="number" id="newProdPrice" class="form-input form-input--prefixed" placeholder="e.g. 475" min="1" step="1" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="newProdStock">Initial Stock (Units) *</label>
+              <input type="number" id="newProdStock" class="form-input" placeholder="e.g. 50" min="0" step="1" value="50" required>
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="newProdDescription">Short Description</label>
+              <input type="text" id="newProdDescription" class="form-input" placeholder="e.g. Hand-picked, slow-roasted without oil. Rich in Vitamin E.">
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="newProdImage">Product Image Path</label>
+              <input type="text" id="newProdImage" class="form-input" placeholder="/assets/prod-almonds.jpg" value="/assets/prod-almonds.jpg" required>
+              <div class="quick-image-pills">
+                <span class="quick-pill-label">Choose photo:</span>
+                <button type="button" class="img-pill active" data-img="/assets/prod-almonds.jpg">Almonds</button>
+                <button type="button" class="img-pill" data-img="/assets/prod-cashews.jpg">Cashews</button>
+                <button type="button" class="img-pill" data-img="/assets/prod-walnuts.jpg">Walnuts</button>
+                <button type="button" class="img-pill" data-img="/assets/prod-pistachios.jpg">Pistachios</button>
+                <button type="button" class="img-pill" data-img="/assets/prod-medjool-dates.jpg">Dates</button>
+                <button type="button" class="img-pill" data-img="/assets/prod-dried-figs.jpg">Figs</button>
+                <button type="button" class="img-pill" data-img="/assets/prod-chia-seeds.jpg">Chia</button>
+                <button type="button" class="img-pill" data-img="/assets/prod-pumpkin-seeds.jpg">Pumpkin</button>
+                <button type="button" class="img-pill" data-img="/assets/prod-apricots.jpg">Apricots</button>
+                <button type="button" class="img-pill" data-img="/assets/prod-cranberries.jpg">Cranberries</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn--secondary btn--lg" onclick="closeAddProductModal()">Cancel</button>
+          <button type="submit" id="saveProductBtn" class="btn btn--primary btn--lg">
+            <span>Save Product &rarr;</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: ORDER DETAILS & RECEIPT                               -->
+  <!-- ============================================================ -->
+  <div id="orderDetailsModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card modal-card--lg">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="orderModalTitle">Order Details</h2>
+          <p class="modal-subtitle" id="orderModalDate">Purchase breakdown and customer information</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeOrderModal()" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body" id="orderModalBody">
+        <!-- Rendered dynamically by admin.js -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn--secondary btn--lg" onclick="closeOrderModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: DISPATCH SHIPMENT                                     -->
+  <!-- ============================================================ -->
+  <div id="dispatchShipmentModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Dispatch New Shipment</h2>
+          <p class="modal-subtitle">Assign courier partner, generate tracking number, and dispatch package.</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeDispatchModal()" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="dispatchShipmentForm" class="modal-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group form-group--full">
+              <label for="dispatchOrderSelect">Select Customer Order *</label>
+              <select id="dispatchOrderSelect" class="form-select" required>
+                <option value="">Select order to dispatch...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="dispatchCarrier">Courier Partner *</label>
+              <select id="dispatchCarrier" class="form-select" required onchange="autoFillTrackingPrefix()">
+                <option value="Delhivery Express">Delhivery Express</option>
+                <option value="BlueDart Priority">Blue Dart Priority</option>
+                <option value="DTDC Air Cargo">DTDC Air Cargo</option>
+                <option value="India Post Speed">India Post Speed Post</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="dispatchStatus">Initial Status *</label>
+              <select id="dispatchStatus" class="form-select" required>
+                <option value="MANIFESTED">MANIFESTED (Packed &amp; Ready)</option>
+                <option value="IN_TRANSIT">IN TRANSIT (Dispatched)</option>
+                <option value="OUT_FOR_DELIVERY">OUT FOR DELIVERY</option>
+                <option value="DELIVERED">DELIVERED</option>
+              </select>
+            </div>
+
+            <div class="form-group form-group--full">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                <label for="dispatchTrackingNumber" style="margin-bottom: 0;">Tracking Number / AWB *</label>
+                <button type="button" class="btn btn--secondary btn--sm" style="height: 26px; padding: 0 8px; font-size: 11px;" onclick="generateTrackingNumber()">
+                  ↻ Auto-Generate
+                </button>
+              </div>
+              <input type="text" id="dispatchTrackingNumber" class="form-input" placeholder="e.g. DELHIVERY-NG-889123" required>
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="dispatchHub">Fulfillment Hub</label>
+              <input type="text" id="dispatchHub" class="form-input" value="Nutty Girl Central Warehouse (WH-MUMBAI-01)" readonly style="background: #F8FAFC; color: #64748B;">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn--secondary btn--lg" onclick="closeDispatchModal()">Cancel</button>
+          <button type="submit" id="saveDispatchBtn" class="btn btn--primary btn--lg">
+            <span>Confirm &amp; Dispatch &rarr;</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: LIVE TRACKING & SHIPPING LABEL                         -->
+  <!-- ============================================================ -->
+  <div id="trackingDetailsModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card modal-card--lg">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="trackingModalTitle">Shipment Tracking</h2>
+          <p class="modal-subtitle" id="trackingModalSubtitle">Live courier timeline and official shipping label</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeTrackingModal()" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body" id="trackingModalBody">
+        <!-- Rendered dynamically by admin.js -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn--secondary btn--lg" onclick="printShippingLabel()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print Shipping Label</span>
+        </button>
+        <button type="button" class="btn btn--primary btn--lg" onclick="closeTrackingModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin.js?v=8.2"></script>
+</body>
+</html>

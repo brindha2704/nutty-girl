@@ -1,0 +1,19 @@
+{
+  "name": "nutty-girl-pantry",
+  "version": "1.0.0",
+  "description": "Nutty Girl — Nuts, Seeds & Dry Fruits storefront",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "dev:frontend": "node --watch server.js",
+    "dev:backend": "npm --prefix backend run dev",
+    "build:backend": "npm --prefix backend run build"
+  },
+  "dependencies": {
+    "@google/genai": "^2.29.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

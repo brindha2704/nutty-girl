@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="nutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78350F" />
+      <stop offset="100%" stop-color="#451A03" />
+    </linearGradient>
+  </defs>
+  <!-- Background badge -->
+  <rect width="64" height="64" rx="16" fill="#0F172A" />
+  
+  <!-- Acorn / Hazelnut Silhouette -->
+  <!-- Cap -->
+  <path d="M18 27 C18 20, 46 20, 46 27 C46 29, 18 29, 18 27 Z" fill="url(#capGrad)" />
+  <!-- Stem -->
+  <path d="M32 20 C32 15, 36 14, 38 13" stroke="#B45309" stroke-width="2.5" stroke-linecap="round" fill="none" />
+  <!-- Nut Body -->
+  <path d="M19 28 C19 44, 32 52, 32 52 C32 52, 45 44, 45 28 Z" fill="url(#nutGrad)" />
+  <!-- Highlight shine -->
+  <path d="M24 32 C23 37, 27 42, 29 45" stroke="#FEF3C7" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6" fill="none" />
+</svg>

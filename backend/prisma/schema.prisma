@@ -1,0 +1,336 @@
+// Nutty Girl E-Commerce Database Schema
+// PostgreSQL with Prisma ORM
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// -------------------------------------------------------------
+// 1. USERS — Customer accounts
+// -------------------------------------------------------------
+model User {
+  id           BigInt    @id @default(autoincrement())
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  phone        String?
+  role         String    @default("CUSTOMER") // "CUSTOMER", "ADMIN"
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  addresses    Address[]
+  carts        Cart[]
+  orders       Order[]
+  reviews      ProductReview[]
+
+  @@map("users")
+}
+
+// -------------------------------------------------------------
+// 2. ADDRESSES — Customer addresses
+// -------------------------------------------------------------
+model Address {
+  id          BigInt   @id @default(autoincrement())
+  userId      BigInt   @map("user_id")
+  fullName    String   @map("full_name")
+  phone       String
+  line1       String
+  line2       String?
+  city        String
+  state       String
+  postalCode  String   @map("postal_code")
+  countryCode String   @default("IN") @map("country_code") @db.Char(2)
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// -------------------------------------------------------------
+// 3. CATEGORIES — Product categories
+// -------------------------------------------------------------
+model Category {
+  id          BigInt     @id @default(autoincrement())
+  parentId    BigInt?    @map("parent_id")
+  name        String
+  slug        String     @unique
+  description String?
+  imageUrl    String?    @map("image_url")
+  isActive    Boolean    @default(true) @map("is_active")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryHierarchy")
+  products    Product[]
+
+  @@map("categories")
+}
+
+// -------------------------------------------------------------
+// 4. PRODUCTS — Product information
+// -------------------------------------------------------------
+model Product {
+  id               BigInt         @id @default(autoincrement())
+  categoryId       BigInt         @map("category_id")
+  title            String
+  slug             String         @unique
+  shortDescription String?        @map("short_description")
+  description      String?
+  brand            String?        @default("Nutty Girl")
+  foodType         String?        @map("food_type") // e.g. "Vegetarian", "Vegan"
+  isOrganic        Boolean        @default(false) @map("is_organic")
+  attributes       Json           @default("{}")
+  status           String         @default("ACTIVE") // "ACTIVE", "DRAFT", "ARCHIVED"
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  category         Category       @relation(fields: [categoryId], references: [id])
+  variants         ProductVariant[]
+  images           ProductImage[]
+  orderItems       OrderItem[]
+  reviews          ProductReview[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@map("products")
+}
+
+// -------------------------------------------------------------
+// 5. PRODUCT_VARIANTS — Pack sizes and prices
+// -------------------------------------------------------------
+model ProductVariant {
+  id             BigInt         @id @default(autoincrement())
+  productId      BigInt         @map("product_id")
+  sku            String         @unique
+  packLabel      String         @map("pack_label") // e.g., "250g Pouch", "500g Jar", "1kg Bulk"
+  packSizeGrams  Int            @map("pack_size_grams")
+  netWeightGrams Int?           @map("net_weight_grams")
+  packageType    String?        @map("package_type") // Tin, Jar, Zip Pouch
+  priceInr       Int?           @map("price_inr")   // Indian Rupees (e.g. ₹450)
+  mrpInr         Int?           @map("mrp_inr")     // Indian Rupees (e.g. ₹520)
+  priceCents     BigInt         @map("price_cents") // In paise (e.g., ₹450 = 45000)
+  mrpCents       BigInt         @map("mrp_cents")   // In paise
+  currency       String         @default("INR") @db.Char(3)
+  barcode        String?
+  isActive       Boolean        @default(true) @map("is_active")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  product        Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  images         ProductImage[]
+  inventory      Inventory[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+// -------------------------------------------------------------
+// 6. PRODUCT_IMAGES — Product images
+// -------------------------------------------------------------
+model ProductImage {
+  id         BigInt          @id @default(autoincrement())
+  productId  BigInt          @map("product_id")
+  variantId  BigInt?         @map("variant_id")
+  url        String
+  altText    String?         @map("alt_text")
+  sortOrder  Int             @default(0) @map("sort_order")
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  product    Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant    ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+// -------------------------------------------------------------
+// 7. INVENTORY — Stock by batch and warehouse
+// -------------------------------------------------------------
+model Inventory {
+  id               BigInt         @id @default(autoincrement())
+  variantId        BigInt         @map("variant_id")
+  warehouseCode    String         @map("warehouse_code")
+  batchNumber      String         @map("batch_number")
+  availableQty     Int            @default(0) @map("available_qty")
+  reservedQty      Int            @default(0) @map("reserved_qty")
+  manufacturedDate DateTime?      @map("manufactured_date") @db.Date
+  expiryDate       DateTime?      @map("expiry_date") @db.Date
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  variant          ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([variantId, warehouseCode, batchNumber])
+  @@index([variantId])
+  @@map("inventory")
+}
+
+// -------------------------------------------------------------
+// 8. CARTS — Customer or guest carts
+// -------------------------------------------------------------
+model Cart {
+  id         BigInt     @id @default(autoincrement())
+  userId     BigInt?    @map("user_id")
+  guestToken String?    @unique @map("guest_token") @db.Uuid
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  user       User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items      CartItem[]
+
+  @@index([userId])
+  @@map("carts")
+}
+
+// -------------------------------------------------------------
+// 9. CART_ITEMS — Items in a cart
+// -------------------------------------------------------------
+model CartItem {
+  cartId    BigInt         @map("cart_id")
+  variantId BigInt         @map("variant_id")
+  quantity  Int            @default(1)
+  addedAt   DateTime       @default(now()) @map("added_at") @db.Timestamptz
+
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@id([cartId, variantId])
+  @@map("cart_items")
+}
+
+// -------------------------------------------------------------
+// 10. ORDERS — Customer orders
+// -------------------------------------------------------------
+model Order {
+  id              BigInt      @id @default(autoincrement())
+  orderNumber     String      @unique @map("order_number")
+  userId          BigInt?     @map("user_id")
+  email           String
+  phone           String
+  status          String      @default("PENDING") // PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED
+  currency        String      @default("INR") @db.Char(3)
+  subtotalCents   BigInt      @map("subtotal_cents")
+  taxCents        BigInt      @default(0) @map("tax_cents")
+  shippingCents   BigInt      @default(0) @map("shipping_cents")
+  discountCents   BigInt      @default(0) @map("discount_cents")
+  totalCents      BigInt      @map("total_cents")
+  shippingAddress Json        @map("shipping_address")
+  billingAddress  Json?       @map("billing_address")
+  idempotencyKey  String?     @unique @map("idempotency_key")
+  placedAt        DateTime?   @map("placed_at") @db.Timestamptz
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  user            User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  payments        Payment[]
+  shipments       Shipment[]
+
+  @@index([userId])
+  @@index([status])
+  @@map("orders")
+}
+
+// -------------------------------------------------------------
+// 11. ORDER_ITEMS — Products purchased
+// -------------------------------------------------------------
+model OrderItem {
+  id              BigInt          @id @default(autoincrement())
+  orderId         BigInt          @map("order_id")
+  productId       BigInt          @map("product_id")
+  variantId       BigInt          @map("variant_id")
+  productTitle    String          @map("product_title")
+  packLabel       String          @map("pack_label")
+  sku             String
+  quantity        Int
+  unitPriceCents  BigInt          @map("unit_price_cents")
+  totalPriceCents BigInt          @map("total_price_cents")
+  batchNumber     String?         @map("batch_number")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  order           Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product         Product         @relation(fields: [productId], references: [id])
+  variant         ProductVariant  @relation(fields: [variantId], references: [id])
+  reviews         ProductReview[]
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// -------------------------------------------------------------
+// 12. PAYMENTS — Payment transactions
+// -------------------------------------------------------------
+model Payment {
+  id             BigInt    @id @default(autoincrement())
+  orderId        BigInt    @map("order_id")
+  provider       String    // "RAZORPAY"
+  providerRef    String?   @unique @map("provider_ref") // razorpay_payment_id
+  kind           String    @default("CHARGE") // CHARGE, REFUND
+  status         String    @default("CREATED") // CREATED, AUTHORIZED, CAPTURED, FAILED, REFUNDED
+  amountCents    BigInt    @map("amount_cents")
+  currency       String    @default("INR") @db.Char(3)
+  method         String?   // UPI, CARD, NETBANKING
+  idempotencyKey String?   @unique @map("idempotency_key")
+  metadata       Json      @default("{}")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+// -------------------------------------------------------------
+// 13. SHIPMENTS — Delivery and tracking
+// -------------------------------------------------------------
+model Shipment {
+  id             BigInt    @id @default(autoincrement())
+  orderId        BigInt    @map("order_id")
+  carrier        String?   // "Delhivery", "BlueDart", "Shiprocket"
+  trackingNumber String?   @unique @map("tracking_number")
+  status         String    @default("MANIFESTED") // MANIFESTED, SHIPPED, IN_TRANSIT, DELIVERED
+  shippedAt      DateTime? @map("shipped_at") @db.Timestamptz
+  deliveredAt    DateTime? @map("delivered_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("shipments")
+}
+
+// -------------------------------------------------------------
+// 14. PRODUCT_REVIEWS — Customer ratings and reviews
+// -------------------------------------------------------------
+model ProductReview {
+  id          BigInt     @id @default(autoincrement())
+  userId      BigInt     @map("user_id")
+  productId   BigInt     @map("product_id")
+  orderItemId BigInt?    @unique @map("order_item_id")
+  rating      Int        // CHECK 1 to 5
+  title       String?
+  reviewText  String     @map("review_text")
+  status      String     @default("PENDING") // PENDING, PUBLISHED, REJECTED
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product     Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItem   OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+
+  @@index([productId, status])
+  @@map("product_reviews")
+}

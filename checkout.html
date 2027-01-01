@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Nutty Girl Pantry</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Space Grotesk', monospace;
+
+      --bg-page: #F8F9FA;
+      --bg-card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+      --border-color: #E2E8F0;
+      --border-focus: #0F172A;
+
+      --accent-color: #0F172A;
+      --accent-hover: #1E293B;
+      --accent-green: #059669;
+      --accent-green-bg: #ECFDF5;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .checkout-header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .checkout-header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .header-logo-text {
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+    }
+
+    .header-badge {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: #475569;
+    }
+
+    .header-secure {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-green);
+      background: var(--accent-green-bg);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid #A7F3D0;
+    }
+
+    .header-back-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .header-back-link:hover {
+      color: var(--text-main);
+      text-decoration: underline;
+    }
+
+    /* Main Container */
+    .checkout-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Form Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group--full {
+      grid-column: span 2;
+    }
+
+    .form-group--three {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Payment Radio Cards */
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .payment-option-card {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #FFFFFF;
+    }
+
+    .payment-option-card:hover {
+      border-color: #CBD5E1;
+      background: #FAFAFC;
+    }
+
+    .payment-option-card.selected {
+      border-color: var(--text-main);
+      background: #F8FAFC;
+      box-shadow: 0 0 0 1px var(--text-main);
+    }
+
+    .payment-option-card input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent-color);
+      cursor: pointer;
+    }
+
+    .payment-option-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text-main);
+    }
+
+    .payment-option-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Right Order Summary Column */
+    .order-summary-sidebar {
+      position: sticky;
+      top: 110px;
+    }
+
+    .summary-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .summary-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .cart-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 6px;
+      margin-bottom: 24px;
+    }
+
+    .cart-item-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .item-image-wrapper {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      background: #F1F5F9;
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .item-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .item-qty-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-info {
+      flex: 1;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .item-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .item-price-stepper-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .qty-stepper-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-color);
+      border-radius: 999px;
+      padding: 2px 6px;
+    }
+
+    .qty-step-btn {
+      width: 24px;
+      height: 24px;
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1;
+      padding: 0;
+      user-select: none;
+    }
+
+    .qty-step-btn:hover {
+      background: var(--accent-color);
+      color: #FFFFFF;
+      transform: scale(1.1);
+    }
+
+    .qty-step-btn:active {
+      transform: scale(0.92);
+    }
+
+    .qty-step-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      min-width: 18px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .item-price {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text-main);
+      text-align: right;
+      min-width: 58px;
+    }
+
+    .summary-totals {
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .totals-row.totals-row--grand {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      border-top: 2px solid var(--border-color);
+      padding-top: 16px;
+      margin-top: 4px;
+    }
+
+    .totals-row--grand .price-value {
+      font-size: 24px;
+      color: var(--accent-color);
+    }
+
+    /* Place Order Button */
+    .btn-place-order {
+      width: 100%;
+      background: var(--accent-color);
+      color: #FFFFFF;
+      border: none;
+      padding: 16px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 24px;
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn-place-order:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn-place-order:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Trust guarantees */
+    .trust-guarantees {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Alert Banner */
+    .checkout-alert {
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 24px;
+      font-size: 15px;
+      display: none;
+    }
+
+    .checkout-alert--error {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+    }
+
+    /* Empty Cart View */
+    .empty-cart-view {
+      display: none;
+      text-align: center;
+      padding: 80px 24px;
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      max-width: 600px;
+      margin: 40px auto;
+    }
+
+    .empty-cart-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .empty-cart-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .empty-cart-desc {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .btn-return-shop {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-color);
+      color: #FFFFFF;
+      padding: 14px 28px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    /* Full-Page Order Confirmation */
+    .order-success-view {
+      display: none;
+      max-width: 780px;
+      margin: 40px auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 48px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      text-align: center;
+    }
+
+    .success-icon-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--accent-green-bg);
+      color: var(--accent-green);
+      font-size: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      border: 2px solid #A7F3D0;
+    }
+
+    .success-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .success-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    .success-summary-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      text-align: left;
+      margin-bottom: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .delivery-estimate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-green-bg);
+      border: 1px solid #A7F3D0;
+      color: var(--accent-green);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 8px 20px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+
+    .receipt-section-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748B;
+      margin: 12px 0 6px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--border-color);
+    }
+
+    .receipt-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 8px 0 16px;
+    }
+
+    .receipt-item-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+    }
+
+    .receipt-item-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #F1F5F9;
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .receipt-item-details {
+      flex: 1;
+      text-align: left;
+    }
+
+    .receipt-item-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    .receipt-item-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .receipt-item-price {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .btn-print-receipt {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-print-receipt:hover {
+      background: #F8FAFC;
+      border-color: #94A3B8;
+      transform: translateY(-1px);
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .checkout-header,
+      .success-actions,
+      .header-secure,
+      .header-back-link {
+        display: none !important;
+      }
+      .order-success-view {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .success-summary-box {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+    }
+
+    .success-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+    }
+
+    .success-row strong {
+      color: var(--text-main);
+    }
+
+    .success-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .btn-secondary {
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: #FFFFFF;
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .checkout-layout {
+        grid-template-columns: 1fr;
+      }
+      .order-summary-sidebar {
+        position: static;
+        order: -1;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-group--full, .form-group--three {
+        grid-column: span 1;
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Checkout Top Header -->
+  <header class="checkout-header">
+    <div class="checkout-header-inner">
+      <a href="/" class="header-brand">
+        <span class="header-logo-text">NUTTY GIRL</span>
+        <span class="header-badge">CHECKOUT</span>
+      </a>
+
+      <div class="header-secure">
+        <span>🔒</span>
+        <span>256-Bit SSL Encrypted Checkout</span>
+      </div>
+
+      <a href="/" class="header-back-link">&larr; Return to Store</a>
+    </div>
+  </header>
+
+  <main class="checkout-container">
+    <!-- Error Alert Box -->
+    <div id="checkoutAlert" class="checkout-alert checkout-alert--error" role="alert"></div>
+
+    <!-- Empty Cart Screen -->
+    <div id="emptyCartView" class="empty-cart-view">
+      <div class="empty-cart-icon">🛍️</div>
+      <h2 class="empty-cart-title">Your Harvest Bag is Empty</h2>
+      <p class="empty-cart-desc">Add farm-fresh California almonds, roasted cashews, or signature mixes before checking out.</p>
+      <a href="/" class="btn-return-shop">&larr; Start Shopping</a>
+    </div>
+
+    <!-- Full Customer Order Receipt & Confirmation -->
+    <div id="orderSuccessView" class="order-success-view">
+      <div class="success-icon-badge">✓</div>
+      <h1 class="success-title">Order Placed Successfully!</h1>
+      <p class="success-subtitle" id="successCustomerMessage">Thank you for your order! Your harvest parcel is confirmed and being freshly packed.</p>
+
+      <div class="delivery-estimate-pill">
+        <span>📦 Estimated Delivery:</span>
+        <strong>Arriving in 2–4 Business Days</strong>
+      </div>
+
+      <div class="success-summary-box">
+        <div class="receipt-section-title">Order Information</div>
+        <div class="success-row">
+          <span>Order Number:</span>
+          <strong id="successOrderNumber">#NG-1001</strong>
+        </div>
+        <div class="success-row">
+          <span>Date &amp; Time:</span>
+          <strong id="successOrderDate">—</strong>
+        </div>
+        <div class="success-row">
+          <span>Customer Contact:</span>
+          <strong id="successCustomerDetails">—</strong>
+        </div>
+        <div class="success-row">
+          <span>Delivery Destination:</span>
+          <strong id="successDeliveryAddress">Loading...</strong>
+        </div>
+        <div class="success-row">
+          <span>Payment Method:</span>
+          <strong id="successPaymentMethod">UPI / Card</strong>
+        </div>
+        <div class="success-row">
+          <span>Payment Status:</span>
+          <strong style="color: #059669;">PAID &amp; VERIFIED</strong>
+        </div>
+
+        <div class="receipt-section-title" style="margin-top: 18px;">Purchased Items &amp; Quantity</div>
+        <div class="receipt-items-list" id="receiptItemsList">
+          <!-- Dynamically populated with purchased products -->
+        </div>
+
+        <div class="success-row" style="border-top: 1px solid var(--border-color); padding-top: 14px;">
+          <span>Subtotal:</span>
+          <strong id="receiptSubtotal">₹0</strong>
+        </div>
+        <div class="success-row">
+          <span>Standard Delivery Shipping:</span>
+          <strong>₹70</strong>
+        </div>
+        <div class="success-row" style="font-size: 20px; font-weight: 800; border-top: 2px solid var(--border-color); padding-top: 14px; margin-top: 4px;">
+          <span>Total Amount Paid:</span>
+          <strong id="successTotalAmount" style="color: #0F172A; font-size: 24px;">₹0</strong>
+        </div>
+      </div>
+
+      <div class="success-actions">
+        <a href="/" class="btn-return-shop">&larr; Continue Shopping</a>
+        <button type="button" class="btn-print-receipt" onclick="window.print()">
+          <span>🖨️ Print / Download Receipt</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Full 2-Column Checkout Page -->
+    <form id="checkoutMainForm" class="checkout-layout">
+      <!-- Left Column: Checkout Details Form -->
+      <div class="checkout-form-column">
+        <!-- Step 1: Customer Contact -->
+        <div class="card">
+          <h2 class="card-title">
+            <span class="step-number">1</span>
+            <span>Contact &amp; Customer Details</span>
+          </h2>
+          <p class="card-subtitle">We will send your order confirmation and invoice to these details.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="custFullName">Full Name *</label>
+              <input type="text" id="custFullName" class="form-control" placeholder="e.g. Priya Sharma" required>
+            </div>
+
+            <div class="form-group">
+              <label for="custPhone">Phone Number (10 digits) *</label>
+              <input type="tel" id="custPhone" class="form-control" placeholder="9876543210" pattern="[0-9]{10}" maxlength="10" required>
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="custEmail">Email Address *</label>
+              <input type="email" id="custEmail" class="form-control" placeholder="priya@example.com" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Delivery Address -->
+        <div class="card">
+          <h2 class="card-title">
+            <span class="step-number">2</span>
+            <span>Delivery Address</span>
+          </h2>
+          <p class="card-subtitle">Where should we deliver your pantry parcel?</p>
+
+          <div class="form-grid">
+            <div class="form-group form-group--full">
+              <label for="custAddress">Street Address / House / Flat No. *</label>
+              <input type="text" id="custAddress" class="form-control" placeholder="Flat 402, Sunshine Heights, MG Road" required>
+            </div>
+
+            <div class="form-group--three">
+              <div class="form-group">
+                <label for="custCity">City *</label>
+                <input type="text" id="custCity" class="form-control" placeholder="Mumbai" required>
+              </div>
+
+              <div class="form-group">
+                <label for="custState">State *</label>
+                <input type="text" id="custState" class="form-control" placeholder="Maharashtra" required>
+              </div>
+
+              <div class="form-group">
+                <label for="custPincode">PIN Code (6 digits) *</label>
+                <input type="text" id="custPincode" class="form-control" placeholder="400001" pattern="[0-9]{6}" maxlength="6" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Payment Method -->
+        <div class="card">
+          <h2 class="card-title">
+            <span class="step-number">3</span>
+            <span>Select Payment Method</span>
+          </h2>
+          <p class="card-subtitle">All transactions are encrypted and secured.</p>
+
+          <div class="payment-options">
+            <label class="payment-option-card selected">
+              <input type="radio" name="paymentOption" value="UPI / Google Pay / PhonePe / Paytm / QR" checked>
+              <div>
+                <div class="payment-option-title">🟢 UPI / Google Pay / PhonePe / Paytm / QR</div>
+                <div class="payment-option-desc">Instant online verification &bull; Zero extra fee</div>
+              </div>
+            </label>
+
+            <label class="payment-option-card">
+              <input type="radio" name="paymentOption" value="Credit / Debit Card (Visa, RuPay, Master)">
+              <div>
+                <div class="payment-option-title">💳 Credit / Debit Card</div>
+                <div class="payment-option-desc">All Visa, RuPay, and Mastercard bank cards</div>
+              </div>
+            </label>
+
+            <label class="payment-option-card">
+              <input type="radio" name="paymentOption" value="Cash on Delivery (COD)">
+              <div>
+                <div class="payment-option-title">💵 Cash on Delivery (COD)</div>
+                <div class="payment-option-desc">Pay cash when package arrives at your doorstep</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Order Summary & Place Order -->
+      <aside class="order-summary-sidebar">
+        <div class="summary-card">
+          <h3 class="summary-title" id="summaryItemsHeader">Order Summary (0 items)</h3>
+
+          <!-- Items list -->
+          <div class="cart-items-list" id="cartItemsContainer">
+            <!-- Dynamically populated from localStorage -->
+          </div>
+
+          <!-- Totals calculation -->
+          <div class="summary-totals">
+            <div class="totals-row">
+              <span>Subtotal:</span>
+              <strong id="summarySubtotal">₹0</strong>
+            </div>
+
+            <div class="totals-row">
+              <span>Standard Delivery Shipping:</span>
+              <strong id="summaryShipping">₹70</strong>
+            </div>
+
+            <div class="totals-row totals-row--grand">
+              <span>Total to Pay:</span>
+              <strong class="price-value" id="summaryGrandTotal">₹0</strong>
+            </div>
+          </div>
+
+          <!-- Big Submit Button -->
+          <button type="submit" id="placeOrderBtn" class="btn-place-order">
+            <span id="placeOrderText">Place Order &bull; ₹0</span>
+            <span id="placeOrderSpinner" style="display: none;">Placing Order in DB...</span>
+          </button>
+
+          <!-- Trust Guarantees -->
+          <div class="trust-guarantees">
+            <div class="trust-item">
+              <span>🛡️</span>
+              <span>100% Genuine, pesticide-free harvest guarantees</span>
+            </div>
+            <div class="trust-item">
+              <span>⚡</span>
+              <span>Express delivery across India (2–4 business days)</span>
+            </div>
+            <div class="trust-item">
+              <span>💾</span>
+              <span>Real-time database recording &amp; inventory deduction</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </main>
+
+  <script>
+    // Nutty Girl Full Checkout Logic
+    let cart = [];
+    try {
+      const stored = localStorage.getItem('nutty_girl_cart');
+      if (stored) cart = JSON.parse(stored);
+    } catch {
+      cart = [];
+    }
+
+    const checkoutForm = document.getElementById('checkoutMainForm');
+    const emptyView = document.getElementById('emptyCartView');
+    const successView = document.getElementById('orderSuccessView');
+    const alertBox = document.getElementById('checkoutAlert');
+    const placeBtn = document.getElementById('placeOrderBtn');
+    const placeText = document.getElementById('placeOrderText');
+    const placeSpinner = document.getElementById('placeOrderSpinner');
+
+    function initCheckoutPage() {
+      if (!cart || cart.length === 0) {
+        checkoutForm.style.display = 'none';
+        emptyView.style.display = 'block';
+        return;
+      }
+
+      emptyView.style.display = 'none';
+      checkoutForm.style.display = 'grid';
+
+      // Pre-fill user details if logged in
+      try {
+        const storedUser = localStorage.getItem('nutty_user');
+        if (storedUser) {
+          const user = JSON.parse(storedUser);
+          if (user.fullName) document.getElementById('custFullName').value = user.fullName;
+          if (user.email) document.getElementById('custEmail').value = user.email;
+          if (user.phone) document.getElementById('custPhone').value = user.phone;
+        }
+      } catch {}
+
+      renderOrderSummary();
+      setupPaymentSelection();
+    }
+
+    function renderOrderSummary() {
+      const container = document.getElementById('cartItemsContainer');
+      const header = document.getElementById('summaryItemsHeader');
+      const subtotalEl = document.getElementById('summarySubtotal');
+      const shippingEl = document.getElementById('summaryShipping');
+      const grandEl = document.getElementById('summaryGrandTotal');
+
+      const totalQty = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * (item.qty || 1)), 0);
+      const shipping = 70; // Standard delivery fee on all orders (no free shipping)
+      const total = subtotal + shipping;
+
+      header.textContent = `Order Summary (${totalQty} item${totalQty === 1 ? '' : 's'})`;
+
+      container.innerHTML = cart.map((item, index) => {
+        const rawImg = item.image || '/assets/prod-almonds.jpg';
+        const itemImg = rawImg.includes('/assets/products/')
+          ? (String(item.name || '').toLowerCase().includes('walnut') ? '/assets/prod-walnuts.jpg' : '/assets/prod-almonds.jpg')
+          : rawImg;
+        const qty = item.qty || 1;
+        const itemTotal = item.price * qty;
+
+        return `
+          <div class="cart-item-row" id="cart-item-${index}">
+            <div class="item-image-wrapper">
+              <img src="${itemImg}" alt="${item.name}" class="item-image" onerror="this.src='/assets/favicon.svg'">
+              <div class="item-qty-badge">${qty}</div>
+            </div>
+            <div class="item-info">
+              <div class="item-title">${item.name}</div>
+              <div class="item-meta">${item.variantLabel || 'Standard Pack'} &bull; ₹${item.price} each</div>
+            </div>
+            <div class="item-price-stepper-group">
+              <div class="qty-stepper-btn-group">
+                <button type="button" class="qty-step-btn" onclick="changeItemQty(${index}, -1)" title="Remove one (-)" aria-label="Decrease">&minus;</button>
+                <span class="qty-step-value">${qty}</span>
+                <button type="button" class="qty-step-btn" onclick="changeItemQty(${index}, 1)" title="Add one (+)" aria-label="Increase">&plus;</button>
+              </div>
+              <div class="item-price">₹${itemTotal.toLocaleString('en-IN')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      subtotalEl.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      shippingEl.textContent = `₹${shipping}`;
+      shippingEl.style.color = '#0F172A';
+      grandEl.textContent = `₹${total.toLocaleString('en-IN')}`;
+
+      placeText.textContent = `Place Order • ₹${total.toLocaleString('en-IN')}`;
+    }
+
+    // Add One / Remove One Quantity Control
+    function changeItemQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty = (cart[index].qty || 1) + delta;
+
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+
+      // Sync with localStorage
+      localStorage.setItem('nutty_girl_cart', JSON.stringify(cart));
+
+      if (cart.length === 0) {
+        checkoutForm.style.display = 'none';
+        emptyView.style.display = 'block';
+        return;
+      }
+
+      renderOrderSummary();
+    }
+    window.changeItemQty = changeItemQty;
+
+    function setupPaymentSelection() {
+      const cards = document.querySelectorAll('.payment-option-card');
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          cards.forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          const radio = card.querySelector('input[type="radio"]');
+          if (radio) radio.checked = true;
+        });
+      });
+    }
+
+    function showAlert(msg) {
+      alertBox.textContent = msg;
+      alertBox.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    checkoutForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.style.display = 'none';
+
+      const fullName = document.getElementById('custFullName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const email = document.getElementById('custEmail').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const city = document.getElementById('custCity').value.trim();
+      const stateVal = document.getElementById('custState').value.trim();
+      const pincode = document.getElementById('custPincode').value.trim();
+
+      const paymentEl = document.querySelector('input[name="paymentOption"]:checked');
+      const paymentMethod = paymentEl ? paymentEl.value : 'UPI / Google Pay / PhonePe';
+
+      if (!fullName || !phone || !email || !address || !city || !stateVal || !pincode) {
+        showAlert('Please fill out all required fields before placing order.');
+        return;
+      }
+
+      placeBtn.disabled = true;
+      placeText.style.display = 'none';
+      placeSpinner.style.display = 'inline';
+
+      const payload = {
+        email,
+        phone,
+        shippingAddress: {
+          fullName,
+          phone,
+          line1: address,
+          city,
+          state: stateVal,
+          postalCode: pincode,
+          countryCode: 'IN',
+        },
+        paymentMethod,
+        items: cart.map(item => ({
+          productId: item.dbProductId || item.productId,
+          variantId: item.variantId,
+          sku: item.sku,
+          title: item.name,
+          packLabel: item.variantLabel,
+          quantity: item.qty || 1,
+          price: item.price,
+        })),
+      };
+
+      try {
+        const token = localStorage.getItem('nutty_token') || localStorage.getItem('nutty_admin_token') || '';
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        // Send to backend via proxy
+        const res = await fetch('/api/v1/orders', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Failed to place order in database.');
+        }
+
+        const order = data.order || data.data;
+
+        // Keep a copy of purchased items for the receipt before clearing cart
+        const purchasedItems = [...cart];
+
+        // Clear bag
+        localStorage.removeItem('nutty_girl_cart');
+        cart = [];
+
+        // Show Full-Page Success Screen
+        checkoutForm.style.display = 'none';
+        successView.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        renderFullOrderReceipt(order, purchasedItems, {
+          fullName,
+          phone,
+          email,
+          address,
+          city,
+          stateVal,
+          pincode,
+          paymentMethod,
+        });
+      } catch (err) {
+        showAlert(`Error: ${err.message}`);
+        placeBtn.disabled = false;
+        placeText.style.display = 'inline';
+        placeSpinner.style.display = 'none';
+      }
+    });
+
+    function renderFullOrderReceipt(order, items, customer) {
+      document.getElementById('successCustomerMessage').textContent = `Thank you, ${customer.fullName}! Your harvest package has been confirmed.`;
+      document.getElementById('successOrderNumber').textContent = `#${order.orderNumber}`;
+      document.getElementById('successOrderDate').textContent = new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      document.getElementById('successCustomerDetails').textContent = `${customer.fullName} • ${customer.phone} (${customer.email})`;
+      document.getElementById('successDeliveryAddress').textContent = `${customer.address}, ${customer.city}, ${customer.stateVal} ${customer.pincode}`;
+      document.getElementById('successPaymentMethod').textContent = customer.paymentMethod;
+      document.getElementById('successTotalAmount').textContent = `₹${(order.totalInr || 0).toLocaleString('en-IN')}`;
+
+      const itemsContainer = document.getElementById('receiptItemsList');
+      if (itemsContainer && items && items.length > 0) {
+        itemsContainer.innerHTML = items.map(it => {
+          const rawImg = it.image || '/assets/prod-almonds.jpg';
+          const img = rawImg.includes('/assets/products/')
+            ? (String(it.name || '').toLowerCase().includes('walnut') ? '/assets/prod-walnuts.jpg' : '/assets/prod-almonds.jpg')
+            : rawImg;
+          const qty = it.qty || 1;
+          const lineTotal = it.price * qty;
+          return `
+            <div class="receipt-item-row">
+              <img src="${img}" alt="${it.name}" class="receipt-item-img" onerror="this.src='/assets/favicon.svg'">
+              <div class="receipt-item-details">
+                <div class="receipt-item-name">${it.name}</div>
+                <div class="receipt-item-sub">${it.variantLabel || 'Standard Pack'} &bull; Qty: ${qty} &bull; ₹${it.price} each</div>
+              </div>
+              <div class="receipt-item-price">₹${lineTotal.toLocaleString('en-IN')}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const subtotal = items.reduce((sum, it) => sum + (it.price * (it.qty || 1)), 0);
+      const subtotalEl = document.getElementById('receiptSubtotal');
+      if (subtotalEl) subtotalEl.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', initCheckoutPage);
+  </script>
+</body>
+</html>
